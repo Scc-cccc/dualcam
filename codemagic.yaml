@@ -1,0 +1,30 @@
+workflows:
+  dualcam-unsigned:
+    name: DualCam Unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+      vars:
+        XCODE_PROJECT: "DualCam.xcodeproj"
+        XCODE_SCHEME: "DualCam"
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate Xcode project
+        script: xcodegen generate
+      - name: Build unsigned
+        script: |
+          xcodebuild -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" -sdk iphoneos -configuration Release \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" \
+            CONFIGURATION_BUILD_DIR="$PWD/build" \
+            build
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          APP_PATH=$(find ./build -maxdepth 2 -name "*.app" | head -1)
+          echo "Packaging $APP_PATH"
+          cp -r "$APP_PATH" Payload/
+          zip -r DualCam.ipa Payload
+    artifacts:
+      - DualCam.ipa
