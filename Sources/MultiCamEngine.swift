@@ -200,6 +200,7 @@ final class MultiCamEngine: NSObject, ObservableObject {
             frontConnection.videoOrientation = .portrait
         }
         if frontConnection.isVideoMirroringSupported {
+            frontConnection.automaticallyAdjustsVideoMirroring = false
             frontConnection.isVideoMirrored = true
         }
         guard session.canAddConnection(frontConnection) else {
@@ -295,6 +296,8 @@ final class MultiCamEngine: NSObject, ObservableObject {
             mainConnection.videoOrientation = .portrait
         }
         if mainConnection.isVideoMirroringSupported {
+            // 预览连接默认自动镜像，开着时直接设 isVideoMirrored 会抛异常崩溃，必须先关掉。
+            mainConnection.automaticallyAdjustsVideoMirroring = false
             // 只有喂给连接的是前置摄像头时才镜像。
             mainConnection.isVideoMirrored = frontIsMain
         }
@@ -304,6 +307,7 @@ final class MultiCamEngine: NSObject, ObservableObject {
             pipConnection.videoOrientation = .portrait
         }
         if pipConnection.isVideoMirroringSupported {
+            pipConnection.automaticallyAdjustsVideoMirroring = false
             pipConnection.isVideoMirrored = !frontIsMain
         }
 
